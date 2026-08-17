@@ -1,0 +1,14 @@
+; -----------------------------------------------------------------------------
+; wf_FIN_GL_BALANCE_MTH.par - UAT parameter file
+; Tokens %%LOAD_DT%%, %%BATCH_ID%%, %%ODATE%%, %%MONTH_START%% are substituted
+; nightly by set_batch_params.ksh before pmcmd is invoked (see scripts/).
+; Owned by: EDW Batch Support. Do not edit in place on the server.
+; -----------------------------------------------------------------------------
+
+[FIN_RISK.WF:wf_FIN_GL_BALANCE_MTH.ST:s_m_FIN_GL_BALANCE_MTH]
+$DBConnectionSRC=ORA_STG_UAT
+$DBConnectionTGT=TD_EDW_UAT
+$$PRM_LOAD_DT=%%LOAD_DT%%
+$$PRM_BATCH_ID=%%BATCH_ID%%
+$$PRM_SRC_SYSTEM_CD=GLS
+$$PRM_MONTH_START=%%MONTH_START%%

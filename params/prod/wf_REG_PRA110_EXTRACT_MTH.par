@@ -1,0 +1,14 @@
+; -----------------------------------------------------------------------------
+; wf_REG_PRA110_EXTRACT_MTH.par - PROD parameter file
+; Tokens %%LOAD_DT%%, %%BATCH_ID%%, %%ODATE%%, %%MONTH_START%% are substituted
+; nightly by set_batch_params.ksh before pmcmd is invoked (see scripts/).
+; Owned by: EDW Batch Support. Do not edit in place on the server.
+; -----------------------------------------------------------------------------
+
+[FIN_RISK.WF:wf_REG_PRA110_EXTRACT_MTH.ST:s_m_REG_PRA110_EXTRACT_MTH]
+$DBConnectionSRC=ORA_STG_PROD
+$DBConnectionTGT=TD_EDW_PROD
+$$PRM_LOAD_DT=%%LOAD_DT%%
+$$PRM_BATCH_ID=%%BATCH_ID%%
+$$PRM_SRC_SYSTEM_CD=EDW
+$$PRM_MONTH_START=%%MONTH_START%%
