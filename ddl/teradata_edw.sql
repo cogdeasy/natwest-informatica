@@ -1,0 +1,353 @@
+-- Teradata EDW DDL - conformed dimension and fact layer
+-- Database: EDW (PROD). Amendments require a Teradata DBA change record.
+
+CREATE MULTISET TABLE EDW.DIM_CUSTOMER (
+    CUST_SK                 DECIMAL(12,0) NOT NULL,
+    CUST_ID                 DECIMAL(12,0) NOT NULL,
+    PARTY_TYPE_CD           CHAR(1) NOT NULL,
+    FIRST_NAME              VARCHAR(50),
+    LAST_NAME               VARCHAR(50),
+    BIRTH_DT                DATE FORMAT 'YYYY-MM-DD',
+    SEGMENT_CD              VARCHAR(10),
+    RISK_RATING_CD          VARCHAR(5),
+    KYC_STATUS_CD           VARCHAR(10),
+    BRANCH_ID               DECIMAL(6,0) NOT NULL,
+    EFF_FROM_DT             DATE FORMAT 'YYYY-MM-DD' NOT NULL,
+    EFF_TO_DT               DATE FORMAT 'YYYY-MM-DD',
+    CURRENT_FLG             CHAR(1) NOT NULL,
+    MD5_CHECKSUM            VARCHAR(32),
+    LOAD_DT                 DATE FORMAT 'YYYY-MM-DD' NOT NULL,
+    LOAD_BATCH_ID           DECIMAL(10,0) NOT NULL,
+    SRC_SYSTEM_CD           VARCHAR(10) NOT NULL,
+    UPDATED_BY              VARCHAR(30)
+) PRIMARY INDEX (CUST_SK);
+
+CREATE MULTISET TABLE EDW.DIM_CUSTOMER_ADDR (
+    ADDR_SK                 DECIMAL(12,0) NOT NULL,
+    ADDR_ID                 DECIMAL(12,0) NOT NULL,
+    CUST_ID                 DECIMAL(12,0) NOT NULL,
+    ADDR_LINE1              VARCHAR(100),
+    ADDR_LINE2              VARCHAR(100),
+    POST_TOWN               VARCHAR(50),
+    POSTCODE                VARCHAR(10),
+    COUNTRY_CD              CHAR(2) NOT NULL,
+    ADDR_TYPE_CD            VARCHAR(5),
+    EFF_FROM_DT             DATE FORMAT 'YYYY-MM-DD' NOT NULL,
+    EFF_TO_DT               DATE FORMAT 'YYYY-MM-DD',
+    CURRENT_FLG             CHAR(1) NOT NULL,
+    MD5_CHECKSUM            VARCHAR(32),
+    LOAD_DT                 DATE FORMAT 'YYYY-MM-DD' NOT NULL,
+    LOAD_BATCH_ID           DECIMAL(10,0) NOT NULL,
+    SRC_SYSTEM_CD           VARCHAR(10) NOT NULL,
+    UPDATED_BY              VARCHAR(30)
+) PRIMARY INDEX (ADDR_SK);
+
+CREATE MULTISET TABLE EDW.DIM_ACCOUNT (
+    ACCT_SK                 DECIMAL(12,0) NOT NULL,
+    ACCT_ID                 DECIMAL(14,0) NOT NULL,
+    CUST_ID                 DECIMAL(12,0) NOT NULL,
+    SORT_CODE               CHAR(6) NOT NULL,
+    ACCT_NUM                CHAR(8) NOT NULL,
+    PRODUCT_CD              VARCHAR(10),
+    CCY_CD                  CHAR(3) NOT NULL,
+    OPEN_DT                 DATE FORMAT 'YYYY-MM-DD',
+    CLOSE_DT                DATE FORMAT 'YYYY-MM-DD',
+    STATUS_CD               VARCHAR(5),
+    LOAD_DT                 DATE FORMAT 'YYYY-MM-DD' NOT NULL,
+    LOAD_BATCH_ID           DECIMAL(10,0) NOT NULL,
+    SRC_SYSTEM_CD           VARCHAR(10) NOT NULL,
+    UPDATED_BY              VARCHAR(30)
+) PRIMARY INDEX (ACCT_SK);
+
+CREATE MULTISET TABLE EDW.DIM_PRODUCT (
+    PRODUCT_CD              VARCHAR(10) NOT NULL,
+    PRODUCT_NAME            VARCHAR(60),
+    PRODUCT_FAMILY_CD       VARCHAR(10),
+    STATUS_CD               VARCHAR(5),
+    LOAD_DT                 DATE FORMAT 'YYYY-MM-DD' NOT NULL,
+    LOAD_BATCH_ID           DECIMAL(10,0) NOT NULL,
+    SRC_SYSTEM_CD           VARCHAR(10) NOT NULL,
+    UPDATED_BY              VARCHAR(30)
+) PRIMARY INDEX (PRODUCT_CD);
+
+CREATE MULTISET TABLE EDW.DIM_BRANCH (
+    BRANCH_ID               DECIMAL(6,0) NOT NULL,
+    BRANCH_NAME             VARCHAR(60),
+    REGION_CD               VARCHAR(10),
+    STATUS_CD               VARCHAR(5),
+    LOAD_DT                 DATE FORMAT 'YYYY-MM-DD' NOT NULL,
+    LOAD_BATCH_ID           DECIMAL(10,0) NOT NULL,
+    SRC_SYSTEM_CD           VARCHAR(10) NOT NULL,
+    UPDATED_BY              VARCHAR(30)
+) PRIMARY INDEX (BRANCH_ID);
+
+CREATE MULTISET TABLE EDW.FCT_TXN_POSTING (
+    POSTING_ID              DECIMAL(16,0) NOT NULL,
+    ACCT_SK                 DECIMAL(12,0) NOT NULL,
+    POSTING_DT              DATE FORMAT 'YYYY-MM-DD' NOT NULL,
+    VALUE_DT                DATE FORMAT 'YYYY-MM-DD',
+    TXN_TYPE_CD             VARCHAR(5),
+    TXN_AMT                 DECIMAL(18,2) NOT NULL,
+    CCY_CD                  CHAR(3) NOT NULL,
+    GBP_AMT                 DECIMAL(18,2) NOT NULL,
+    DR_CR_IND               CHAR(1) NOT NULL,
+    CHANNEL_CD              VARCHAR(5),
+    NARRATIVE               VARCHAR(140),
+    BATCH_ID                DECIMAL(10,0) NOT NULL,
+    LOAD_DT                 DATE FORMAT 'YYYY-MM-DD' NOT NULL,
+    LOAD_BATCH_ID           DECIMAL(10,0) NOT NULL,
+    SRC_SYSTEM_CD           VARCHAR(10) NOT NULL,
+    UPDATED_BY              VARCHAR(30)
+) PRIMARY INDEX (POSTING_ID);
+
+CREATE MULTISET TABLE EDW.FCT_CARD_TXN (
+    CARD_TXN_ID             DECIMAL(16,0) NOT NULL,
+    ACCT_SK                 DECIMAL(12,0) NOT NULL,
+    CARD_NUM_MASKED         VARCHAR(19),
+    TXN_DT                  DATE FORMAT 'YYYY-MM-DD' NOT NULL,
+    TXN_AMT                 DECIMAL(18,2) NOT NULL,
+    CCY_CD                  CHAR(3) NOT NULL,
+    GBP_AMT                 DECIMAL(18,2) NOT NULL,
+    MCC_CD                  CHAR(4) NOT NULL,
+    MERCHANT_NAME           VARCHAR(60),
+    AUTH_CODE               VARCHAR(6),
+    DR_CR_IND               CHAR(1) NOT NULL,
+    LOAD_DT                 DATE FORMAT 'YYYY-MM-DD' NOT NULL,
+    LOAD_BATCH_ID           DECIMAL(10,0) NOT NULL,
+    SRC_SYSTEM_CD           VARCHAR(10) NOT NULL,
+    UPDATED_BY              VARCHAR(30)
+) PRIMARY INDEX (CARD_TXN_ID);
+
+CREATE MULTISET TABLE EDW.FCT_ATM_TXN (
+    ATM_TXN_ID              DECIMAL(16,0) NOT NULL,
+    ACCT_SK                 DECIMAL(12,0) NOT NULL,
+    ATM_ID                  VARCHAR(10),
+    TXN_DT                  DATE FORMAT 'YYYY-MM-DD' NOT NULL,
+    TXN_AMT                 DECIMAL(18,2) NOT NULL,
+    CCY_CD                  CHAR(3) NOT NULL,
+    GBP_AMT                 DECIMAL(18,2) NOT NULL,
+    TXN_TYPE_CD             VARCHAR(5),
+    RESPONSE_CD             CHAR(2) NOT NULL,
+    LOAD_DT                 DATE FORMAT 'YYYY-MM-DD' NOT NULL,
+    LOAD_BATCH_ID           DECIMAL(10,0) NOT NULL,
+    SRC_SYSTEM_CD           VARCHAR(10) NOT NULL,
+    UPDATED_BY              VARCHAR(30)
+) PRIMARY INDEX (ATM_TXN_ID);
+
+CREATE MULTISET TABLE EDW.FCT_CHQ_TXN (
+    CHQ_TXN_ID              DECIMAL(16,0) NOT NULL,
+    ACCT_SK                 DECIMAL(12,0) NOT NULL,
+    CHQ_NUM                 VARCHAR(10),
+    TXN_DT                  DATE FORMAT 'YYYY-MM-DD' NOT NULL,
+    TXN_AMT                 DECIMAL(18,2) NOT NULL,
+    CCY_CD                  CHAR(3) NOT NULL,
+    GBP_AMT                 DECIMAL(18,2) NOT NULL,
+    CLEARING_STATUS_CD      VARCHAR(5),
+    DR_CR_IND               CHAR(1) NOT NULL,
+    LOAD_DT                 DATE FORMAT 'YYYY-MM-DD' NOT NULL,
+    LOAD_BATCH_ID           DECIMAL(10,0) NOT NULL,
+    SRC_SYSTEM_CD           VARCHAR(10) NOT NULL,
+    UPDATED_BY              VARCHAR(30)
+) PRIMARY INDEX (CHQ_TXN_ID);
+
+CREATE MULTISET TABLE EDW.FCT_STANDING_ORDER (
+    SO_ID                   DECIMAL(12,0) NOT NULL,
+    ACCT_SK                 DECIMAL(12,0) NOT NULL,
+    FREQ_CD                 VARCHAR(5),
+    SO_AMT                  DECIMAL(18,2) NOT NULL,
+    CCY_CD                  CHAR(3) NOT NULL,
+    NEXT_RUN_DT             DATE FORMAT 'YYYY-MM-DD',
+    STATUS_CD               VARCHAR(5),
+    LOAD_DT                 DATE FORMAT 'YYYY-MM-DD' NOT NULL,
+    LOAD_BATCH_ID           DECIMAL(10,0) NOT NULL,
+    SRC_SYSTEM_CD           VARCHAR(10) NOT NULL,
+    UPDATED_BY              VARCHAR(30)
+) PRIMARY INDEX (SO_ID);
+
+CREATE MULTISET TABLE EDW.FCT_PAY_BACS (
+    PAYMENT_ID              DECIMAL(16,0) NOT NULL,
+    ACCT_SK                 DECIMAL(12,0) NOT NULL,
+    CP_SORT_CODE            CHAR(6) NOT NULL,
+    CP_ACCT_NUM             CHAR(8) NOT NULL,
+    PAYMENT_DT              DATE FORMAT 'YYYY-MM-DD' NOT NULL,
+    PAYMENT_AMT             DECIMAL(18,2) NOT NULL,
+    CCY_CD                  CHAR(3) NOT NULL,
+    GBP_AMT                 DECIMAL(18,2) NOT NULL,
+    SCHEME_REF              VARCHAR(35),
+    STATUS_CD               VARCHAR(5),
+    DR_CR_IND               CHAR(1) NOT NULL,
+    LOAD_DT                 DATE FORMAT 'YYYY-MM-DD' NOT NULL,
+    LOAD_BATCH_ID           DECIMAL(10,0) NOT NULL,
+    SRC_SYSTEM_CD           VARCHAR(10) NOT NULL,
+    UPDATED_BY              VARCHAR(30)
+) PRIMARY INDEX (PAYMENT_ID);
+
+CREATE MULTISET TABLE EDW.FCT_PAY_CHAPS (
+    PAYMENT_ID              DECIMAL(16,0) NOT NULL,
+    ACCT_SK                 DECIMAL(12,0) NOT NULL,
+    CP_BIC                  VARCHAR(11),
+    CP_IBAN                 VARCHAR(34),
+    PAYMENT_DT              DATE FORMAT 'YYYY-MM-DD' NOT NULL,
+    PAYMENT_AMT             DECIMAL(18,2) NOT NULL,
+    CCY_CD                  CHAR(3) NOT NULL,
+    GBP_AMT                 DECIMAL(18,2) NOT NULL,
+    SCHEME_REF              VARCHAR(35),
+    STATUS_CD               VARCHAR(5),
+    DR_CR_IND               CHAR(1) NOT NULL,
+    LOAD_DT                 DATE FORMAT 'YYYY-MM-DD' NOT NULL,
+    LOAD_BATCH_ID           DECIMAL(10,0) NOT NULL,
+    SRC_SYSTEM_CD           VARCHAR(10) NOT NULL,
+    UPDATED_BY              VARCHAR(30)
+) PRIMARY INDEX (PAYMENT_ID);
+
+CREATE MULTISET TABLE EDW.FCT_PAY_FPS (
+    PAYMENT_ID              DECIMAL(16,0) NOT NULL,
+    ACCT_SK                 DECIMAL(12,0) NOT NULL,
+    CP_SORT_CODE            CHAR(6) NOT NULL,
+    CP_ACCT_NUM             CHAR(8) NOT NULL,
+    PAYMENT_DT              DATE FORMAT 'YYYY-MM-DD' NOT NULL,
+    PAYMENT_AMT             DECIMAL(18,2) NOT NULL,
+    CCY_CD                  CHAR(3) NOT NULL,
+    GBP_AMT                 DECIMAL(18,2) NOT NULL,
+    SCHEME_REF              VARCHAR(35),
+    STATUS_CD               VARCHAR(5),
+    DR_CR_IND               CHAR(1) NOT NULL,
+    LOAD_DT                 DATE FORMAT 'YYYY-MM-DD' NOT NULL,
+    LOAD_BATCH_ID           DECIMAL(10,0) NOT NULL,
+    SRC_SYSTEM_CD           VARCHAR(10) NOT NULL,
+    UPDATED_BY              VARCHAR(30)
+) PRIMARY INDEX (PAYMENT_ID);
+
+CREATE MULTISET TABLE EDW.FCT_PAY_SEPA (
+    PAYMENT_ID              DECIMAL(16,0) NOT NULL,
+    ACCT_SK                 DECIMAL(12,0) NOT NULL,
+    CP_BIC                  VARCHAR(11),
+    CP_IBAN                 VARCHAR(34),
+    PAYMENT_DT              DATE FORMAT 'YYYY-MM-DD' NOT NULL,
+    PAYMENT_AMT             DECIMAL(18,2) NOT NULL,
+    CCY_CD                  CHAR(3) NOT NULL,
+    GBP_AMT                 DECIMAL(18,2) NOT NULL,
+    SCHEME_REF              VARCHAR(35),
+    STATUS_CD               VARCHAR(5),
+    DR_CR_IND               CHAR(1) NOT NULL,
+    LOAD_DT                 DATE FORMAT 'YYYY-MM-DD' NOT NULL,
+    LOAD_BATCH_ID           DECIMAL(10,0) NOT NULL,
+    SRC_SYSTEM_CD           VARCHAR(10) NOT NULL,
+    UPDATED_BY              VARCHAR(30)
+) PRIMARY INDEX (PAYMENT_ID);
+
+CREATE MULTISET TABLE EDW.FCT_PAY_INTL (
+    SWIFT_REF               VARCHAR(16) NOT NULL,
+    ACCT_ID                 DECIMAL(14,0) NOT NULL,
+    CP_BIC                  VARCHAR(11),
+    PAYMENT_DT              DATE FORMAT 'YYYY-MM-DD' NOT NULL,
+    PAYMENT_AMT             DECIMAL(18,2) NOT NULL,
+    CCY_CD                  CHAR(3) NOT NULL,
+    CHARGE_SEQ              DECIMAL(2,0) NOT NULL,
+    CHARGE_AMT              DECIMAL(18,2) NOT NULL,
+    CHARGE_CCY_CD           CHAR(3) NOT NULL,
+    LOAD_DT                 DATE FORMAT 'YYYY-MM-DD' NOT NULL,
+    LOAD_BATCH_ID           DECIMAL(10,0) NOT NULL,
+    SRC_SYSTEM_CD           VARCHAR(10) NOT NULL,
+    UPDATED_BY              VARCHAR(30)
+) PRIMARY INDEX (SWIFT_REF);
+
+CREATE MULTISET TABLE EDW.FCT_PAY_INTL_REJECT (
+    SWIFT_REF               VARCHAR(16) NOT NULL,
+    ACCT_ID                 DECIMAL(14,0) NOT NULL,
+    CP_BIC                  VARCHAR(11),
+    PAYMENT_DT              DATE FORMAT 'YYYY-MM-DD',
+    PAYMENT_AMT             DECIMAL(18,2) NOT NULL,
+    CCY_CD                  CHAR(3) NOT NULL,
+    REJECT_REASON_CD        VARCHAR(10),
+    LOAD_DT                 DATE FORMAT 'YYYY-MM-DD' NOT NULL,
+    LOAD_BATCH_ID           DECIMAL(10,0) NOT NULL,
+    SRC_SYSTEM_CD           VARCHAR(10) NOT NULL,
+    UPDATED_BY              VARCHAR(30)
+) PRIMARY INDEX (SWIFT_REF);
+
+CREATE MULTISET TABLE EDW.FCT_PAY_REJECT (
+    REJECT_ID               DECIMAL(16,0) NOT NULL,
+    PAYMENT_ID              DECIMAL(16,0) NOT NULL,
+    SCHEME_CD               VARCHAR(5),
+    REJECT_REASON_CD        VARCHAR(10),
+    REJECT_DT               DATE FORMAT 'YYYY-MM-DD' NOT NULL,
+    PAYMENT_AMT             DECIMAL(18,2) NOT NULL,
+    CCY_CD                  CHAR(3) NOT NULL,
+    STATUS_CD               VARCHAR(5),
+    LOAD_DT                 DATE FORMAT 'YYYY-MM-DD' NOT NULL,
+    LOAD_BATCH_ID           DECIMAL(10,0) NOT NULL,
+    SRC_SYSTEM_CD           VARCHAR(10) NOT NULL,
+    UPDATED_BY              VARCHAR(30)
+) PRIMARY INDEX (REJECT_ID);
+
+CREATE MULTISET TABLE EDW.FCT_GL_POSTING (
+    GL_POSTING_ID           DECIMAL(16,0) NOT NULL,
+    GL_ACCOUNT_CD           VARCHAR(10) NOT NULL,
+    COST_CENTRE_CD          VARCHAR(6),
+    POSTING_DT              DATE FORMAT 'YYYY-MM-DD' NOT NULL,
+    POSTING_AMT             DECIMAL(18,2) NOT NULL,
+    CCY_CD                  CHAR(3) NOT NULL,
+    GBP_AMT                 DECIMAL(18,2) NOT NULL,
+    DR_CR_IND               CHAR(1) NOT NULL,
+    SOURCE_SYSTEM_CD        VARCHAR(5),
+    LOAD_DT                 DATE FORMAT 'YYYY-MM-DD' NOT NULL,
+    LOAD_BATCH_ID           DECIMAL(10,0) NOT NULL,
+    SRC_SYSTEM_CD           VARCHAR(10) NOT NULL,
+    UPDATED_BY              VARCHAR(30)
+) PRIMARY INDEX (GL_POSTING_ID);
+
+CREATE MULTISET TABLE EDW.AGG_GL_BALANCE_MTH (
+    GL_ACCOUNT_CD           VARCHAR(10) NOT NULL,
+    COST_CENTRE_CD          VARCHAR(6),
+    BALANCE_MONTH           DATE FORMAT 'YYYY-MM-DD' NOT NULL,
+    DR_AMT                  DECIMAL(18,2) NOT NULL,
+    CR_AMT                  DECIMAL(18,2) NOT NULL,
+    NET_AMT                 DECIMAL(18,2) NOT NULL,
+    POSTING_CNT             DECIMAL(10,0) NOT NULL,
+    LOAD_DT                 DATE FORMAT 'YYYY-MM-DD' NOT NULL,
+    LOAD_BATCH_ID           DECIMAL(10,0) NOT NULL,
+    SRC_SYSTEM_CD           VARCHAR(10) NOT NULL,
+    UPDATED_BY              VARCHAR(30)
+) PRIMARY INDEX (GL_ACCOUNT_CD, COST_CENTRE_CD, BALANCE_MONTH);
+
+CREATE MULTISET TABLE EDW.AGG_LIQUIDITY_DLY (
+    BUSINESS_DT             DATE FORMAT 'YYYY-MM-DD' NOT NULL,
+    PRODUCT_FAMILY_CD       VARCHAR(10),
+    CCY_CD                  CHAR(3) NOT NULL,
+    INFLOW_AMT              DECIMAL(18,2) NOT NULL,
+    OUTFLOW_AMT             DECIMAL(18,2) NOT NULL,
+    NET_FLOW_AMT            DECIMAL(18,2) NOT NULL,
+    EOD_BALANCE_AMT         DECIMAL(18,2) NOT NULL,
+    LOAD_DT                 DATE FORMAT 'YYYY-MM-DD' NOT NULL,
+    LOAD_BATCH_ID           DECIMAL(10,0) NOT NULL,
+    SRC_SYSTEM_CD           VARCHAR(10) NOT NULL,
+    UPDATED_BY              VARCHAR(30)
+) PRIMARY INDEX (BUSINESS_DT, PRODUCT_FAMILY_CD, CCY_CD);
+
+CREATE MULTISET TABLE EDW.REG_PRA110_EXTRACT (
+    REPORTING_DT            DATE FORMAT 'YYYY-MM-DD' NOT NULL,
+    FLOW_CATEGORY_CD        VARCHAR(10) NOT NULL,
+    CCY_CD                  CHAR(3) NOT NULL,
+    CONTRACTUAL_AMT         DECIMAL(18,2) NOT NULL,
+    BEHAVIOURAL_AMT         DECIMAL(18,2) NOT NULL,
+    COUNTERPARTY_TYPE_CD    VARCHAR(10),
+    LOAD_DT                 DATE FORMAT 'YYYY-MM-DD' NOT NULL,
+    LOAD_BATCH_ID           DECIMAL(10,0) NOT NULL,
+    SRC_SYSTEM_CD           VARCHAR(10) NOT NULL,
+    UPDATED_BY              VARCHAR(30)
+) PRIMARY INDEX (REPORTING_DT, FLOW_CATEGORY_CD, CCY_CD);
+
+CREATE MULTISET TABLE EDW.FCT_GL_RECON_BREAK (
+    RECON_DT                DATE FORMAT 'YYYY-MM-DD' NOT NULL,
+    GL_ACCOUNT_CD           VARCHAR(10) NOT NULL,
+    LEDGER_AMT              DECIMAL(18,2) NOT NULL,
+    SUBLEDGER_AMT           DECIMAL(18,2) NOT NULL,
+    BREAK_AMT               DECIMAL(18,2) NOT NULL,
+    BREAK_STATUS_CD         VARCHAR(5),
+    LOAD_DT                 DATE FORMAT 'YYYY-MM-DD' NOT NULL,
+    LOAD_BATCH_ID           DECIMAL(10,0) NOT NULL,
+    SRC_SYSTEM_CD           VARCHAR(10) NOT NULL,
+    UPDATED_BY              VARCHAR(30)
+) PRIMARY INDEX (RECON_DT, GL_ACCOUNT_CD);
+
